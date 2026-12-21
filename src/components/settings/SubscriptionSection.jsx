@@ -15,7 +15,8 @@ const PLANS = [
     name_en: 'Balanced Life',
     desc_ar: 'للأفراد الطموحين',
     desc_en: 'For ambitious individuals',
-    monthly: 24.99,
+    monthly: 4.99,
+    yearly: 39.99,
     color: 'var(--mizan-emerald)',
     icon: Sparkles,
     features_ar: ['تذكيرات متقدمة', 'تتبع الميزانية', 'رؤى الذكاء الاصطناعي', 'مراجعات الحياة الشهرية والسنوية'],
@@ -27,7 +28,8 @@ const PLANS = [
     name_en: 'Family Amanah',
     desc_ar: 'للعائلات معاً',
     desc_en: 'For families together',
-    monthly: 49.99,
+    monthly: 8.99,
+    yearly: 69.99,
     color: 'var(--mizan-gold)',
     icon: Users,
     features_ar: ['كل مميزات الحياة المتوازنة', 'مشاركة عائلية', 'ميزانية عائلية مشتركة', 'خزنة أمانة للمستندات'],
@@ -72,7 +74,7 @@ export default function SubscriptionSection() {
 
   const getPrice = (plan) => {
     const monthly = plan.monthly;
-    if (billing === 'yearly') return (monthly * 0.8).toFixed(2);
+    if (billing === 'yearly') return (plan.yearly / 12).toFixed(2);
     return monthly.toFixed(2);
   };
 

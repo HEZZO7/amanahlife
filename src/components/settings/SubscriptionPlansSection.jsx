@@ -104,7 +104,7 @@ export default function SubscriptionPlansSection() {
               borderRadius: '4px',
               fontWeight: '700'
             }}>
-              {isArabic ? '-20%' : 'Save 20%'}
+              {isArabic ? 'سنوي' : 'Annual'}
             </span>
           )}
         </button>

@@ -32,16 +32,19 @@ export function UserSettingsProvider({ children }) {
   }, []);
 
   const updateSettings = async (data) => {
+    // Client-side defense in depth only: backend ACL must also reject entitlement edits.
+    const { subscription_tier: _protectedTier, ...safeData } = data || {};
+    if (Object.keys(safeData).length === 0) return;
     try {
       if (settings?.id) {
-        await base44.entities.Settings.update(settings.id, data);
-        setSettings(prev => ({ ...prev, ...data }));
+        await base44.entities.Settings.update(settings.id, safeData);
+        setSettings(prev => ({ ...prev, ...safeData }));
       } else {
-        const created = await base44.entities.Settings.create(data);
+        const created = await base44.entities.Settings.create(safeData);
         setSettings(created);
       }
-      if (data.language) setLanguage(data.language);
-      if (data.theme) setTheme(data.theme);
+      if (safeData.language) setLanguage(safeData.language);
+      if (safeData.theme) setTheme(safeData.theme);
     } catch (e) {
       console.error('Failed to update settings', e);
     }

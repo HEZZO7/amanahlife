@@ -7,8 +7,12 @@ export default function AdhkarReader({ language }) {
   const [type, setType] = useState('morning'); // 'morning' | 'evening'
   const [currentIdx, setCurrentIdx] = useState(0);
   const [counts, setCounts] = useState({});
+  const [compact, setCompact] = useState(false);
+  const [fontScale, setFontScale] = useState(1);
+  const [showSource, setShowSource] = useState(false);
 
-  const list = type === 'morning' ? MORNING_ADHKAR : EVENING_ADHKAR;
+  const all = type === 'morning' ? MORNING_ADHKAR : EVENING_ADHKAR;
+  const list = compact ? all.filter(d => d.id <= 5) : all;
   const item = list[currentIdx];
   const countKey = `${type}_${item.id}`;
   const currentCount = counts[countKey] || 0;
@@ -18,9 +22,9 @@ export default function AdhkarReader({ language }) {
 
   // Load counts from localStorage (offline)
   useEffect(() => {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = new Date().toLocaleDateString('en-CA');
     const saved = localStorage.getItem(`adhkar_counts_${today}`);
-    if (saved) setCounts(JSON.parse(saved));
+    try { setCounts(saved ? JSON.parse(saved) : {}); } catch { setCounts({}); }
   }, []);
 
   const saveCounts = (newCounts) => {
@@ -28,6 +32,8 @@ export default function AdhkarReader({ language }) {
     localStorage.setItem(`adhkar_counts_${today}`, JSON.stringify(newCounts));
     setCounts(newCounts);
   };
+
+  useEffect(() => { setCurrentIdx(0); setShowSource(false); }, [type, compact]);
 
   const handleTap = () => {
     if (done) {
@@ -84,6 +90,16 @@ export default function AdhkarReader({ language }) {
         </button>
       </div>
 
+      <div className="flex flex-wrap gap-2 items-center justify-between" dir={isAr ? 'rtl' : 'ltr'}>
+        <div className="flex rounded-xl overflow-hidden" style={{ border: '1px solid var(--mizan-border)' }}>
+          <button className="px-3 py-2 text-sm" onClick={() => setCompact(false)} aria-pressed={!compact} style={{ background: !compact ? 'var(--mizan-emerald)' : 'var(--mizan-surface)', color: !compact ? 'white' : 'var(--mizan-text)' }}>{isAr ? 'الأذكار الكاملة' : 'Full'}</button>
+          <button className="px-3 py-2 text-sm" onClick={() => setCompact(true)} aria-pressed={compact} style={{ background: compact ? 'var(--mizan-emerald)' : 'var(--mizan-surface)', color: compact ? 'white' : 'var(--mizan-text)' }}>{isAr ? 'المختصرة' : 'Short'}</button>
+        </div>
+        <div className="flex gap-2">
+          <button aria-label={isAr ? 'تصغير الخط' : 'Decrease font'} onClick={() => setFontScale(s => Math.max(.85, +(s-.1).toFixed(2)))} className="px-3 py-2 rounded-lg" style={{ border: '1px solid var(--mizan-border)' }}>A−</button>
+          <button aria-label={isAr ? 'تكبير الخط' : 'Increase font'} onClick={() => setFontScale(s => Math.min(1.6, +(s+.1).toFixed(2)))} className="px-3 py-2 rounded-lg" style={{ border: '1px solid var(--mizan-border)' }}>A+</button>
+        </div>
+      </div>
       {/* Progress Bar */}
       <div className="rounded-xl p-3" style={{ background: 'var(--mizan-surface)', border: '1px solid var(--mizan-border)' }}>
         <div className="flex items-center justify-between mb-2">
@@ -154,16 +170,15 @@ export default function AdhkarReader({ language }) {
             fontFamily: 'var(--font-arabic)',
             color: 'var(--mizan-text)',
             lineHeight: '2.2',
-            fontSize: '1.2rem',
+            fontSize: `${1.2 * fontScale}rem`,
           }}
         >
           {item.arabic}
         </p>
 
-        {/* Source */}
-        <p className="text-xs mb-4 text-right" dir="rtl" style={{ color: 'var(--mizan-text-secondary)' }}>
-          📖 {isAr ? item.source_ar : item.source_en}
-        </p>
+        {/* Source: only a brief reference, not a verified hadith citation */}
+        <button className="text-sm mb-2" onClick={() => setShowSource(v => !v)} aria-expanded={showSource} style={{ color: 'var(--mizan-emerald)' }}>{isAr ? 'إظهار الدليل' : 'Show reference'} ▾</button>
+        {showSource && <p className="text-xs mb-4 text-right" dir="rtl" style={{ color: 'var(--mizan-text-secondary)' }}>{isAr ? item.source_ar : item.source_en}</p>}
 
         {/* Count indicator */}
         {item.repeat > 1 && (

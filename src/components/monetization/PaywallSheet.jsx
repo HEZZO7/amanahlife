@@ -24,8 +24,8 @@ const PLANS = [
     key: 'premium',
     nameEn: 'Balanced Life',
     nameAr: 'الحياة المتوازنة',
-    monthly: { price: '$6.99', label_en: '/month', label_ar: '/شهر' },
-    yearly:  { price: '$69.99', label_en: '/year', label_ar: '/سنة', save_en: 'Save 17%', save_ar: 'وفّر 17%' },
+    monthly: { price: '$4.99', label_en: '/month', label_ar: '/شهر' },
+    yearly:  { price: '$39.99', label_en: '/year', label_ar: '/سنة', save_en: 'Annual', save_ar: 'سنوي' },
     color: 'var(--mizan-emerald)',
     features: FEATURES_PREMIUM,
   },
@@ -33,8 +33,8 @@ const PLANS = [
     key: 'family',
     nameEn: 'Family Amanah',
     nameAr: 'أمانة العائلة',
-    monthly: { price: '$13.99', label_en: '/month', label_ar: '/شهر' },
-    yearly:  { price: '$139.99', label_en: '/year', label_ar: '/سنة', save_en: 'Save 17%', save_ar: 'وفّر 17%' },
+    monthly: { price: '$8.99', label_en: '/month', label_ar: '/شهر' },
+    yearly:  { price: '$69.99', label_en: '/year', label_ar: '/سنة', save_en: 'Annual', save_ar: 'سنوي' },
     color: 'var(--mizan-gold)',
     badge: { en: 'Best Value', ar: 'الأفضل' },
     features: FEATURES_FAMILY,
@@ -123,7 +123,7 @@ export default function PaywallSheet({ onClose }) {
                 {b === 'yearly' && (
                   <span className="ms-1.5 text-xs px-1.5 py-0.5 rounded-full"
                     style={{ background: billing === 'yearly' ? 'rgba(255,255,255,0.25)' : 'var(--mizan-emerald)22', color: billing === 'yearly' ? 'white' : 'var(--mizan-emerald)' }}>
-                    -17%
+                    {isAr ? 'سنوي' : 'Annual'}
                   </span>
                 )}
               </button>

@@ -35,22 +35,18 @@ export default function SubscriptionPlansSection() {
 
   const handleSelectPlan = async (planId) => {
     if (planId === settings?.subscription_tier) return;
-    setLoading(true);
-    try {
-      await updateSettings({ subscription_tier: planId });
-    } catch (error) {
-      console.error('Error updating plan:', error);
-    } finally {
-      setLoading(false);
-    }
+    // Never mutate paid entitlements from the client. Checkout and the
+    // server-verified billing webhook own paid subscription activation.
+    if (planId === 'free') return; // Preserve existing legacy entitlements.
+    window.location.assign('/settings?tab=subscription');
   };
 
   const currentPlan = settings?.subscription_tier || 'free';
 
-  const premiumMonthly = 24.99;
-  const premiumYearly = premiumMonthly * 12 * 0.8; // 20% discount
-  const familyMonthly = 49.99;
-  const familyYearly = familyMonthly * 12 * 0.8; // 20% discount
+  const premiumMonthly = 4.99;
+  const premiumYearly = 39.99;
+  const familyMonthly = 8.99;
+  const familyYearly = 69.99;
 
   const getPremiumPrice = () => billingPeriod === 'monthly' ? premiumMonthly : (premiumYearly / 12).toFixed(2);
   const getFamilyPrice = () => billingPeriod === 'monthly' ? familyMonthly : (familyYearly / 12).toFixed(2);
@@ -195,7 +191,7 @@ export default function SubscriptionPlansSection() {
           </div>
           <div style={{ padding: '24px 16px' }}>
             <div style={{ fontSize: '32px', fontWeight: '800', textAlign: 'center', marginBottom: '24px', color: isSelected ? priceColorSelected : priceColor, transition: 'color 0.25s' }}>
-              {getPremiumPrice()} {isArabic ? 'ر.س' : 'SAR'}{billingPeriod === 'yearly' && <span style={{ fontSize: '14px', fontWeight: '400', color: subTextColor }}> / {isArabic ? 'شهر' : 'month'}</span>}
+              {getPremiumPrice()} {isArabic ? '}{billingPeriod === 'yearly' && <span style={{ fontSize: '14px', fontWeight: '400', color: subTextColor }}> / {isArabic ? 'شهر' : 'month'}</span>}
               {billingPeriod === 'monthly' && <span style={{ fontSize: '14px', fontWeight: '400', color: subTextColor }}> / {isArabic ? 'شهر' : 'month'}</span>}
             </div>
             {billingPeriod === 'yearly' && (
@@ -260,6 +256,200 @@ export default function SubscriptionPlansSection() {
           <div style={{ padding: '24px 16px' }}>
             <div style={{ fontSize: '32px', fontWeight: '800', textAlign: 'center', marginBottom: '24px', color: isSelected ? priceColorSelected : priceColor }}>
               {getFamilyPrice()} {isArabic ? 'ر.س' : 'SAR'}{billingPeriod === 'yearly' && <span style={{ fontSize: '14px', fontWeight: '400', color: subTextColor }}> / {isArabic ? 'شهر' : 'month'}</span>}
+              {billingPeriod === 'monthly' && <span style={{ fontSize: '14px', fontWeight: '400', color: subTextColor }}> / {isArabic ? 'شهر' : 'month'}</span>}
+            </div>
+            {billingPeriod === 'yearly' && (
+              <div style={{ textAlign: 'center', marginBottom: '12px', fontSize: '12px', color: '#10b981', fontWeight: '600' }}>
+                {isArabic ? `إجمالي السنة: ${getFamilyYearlyTotal()} ر.س` : `Total per year: ${getFamilyYearlyTotal()} SAR`}
+              </div>
+            )}
+            {/* Feature List */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+              {[
+                { ar: 'إدارة المهام الأساسية', en: 'Basic Task Management', inc: true },
+                { ar: 'تتبع الأهداف', en: 'Goal Tracking', inc: true },
+                { ar: 'متابع الصلوات اليومية', en: 'Daily Prayer Tracker', inc: true },
+                { ar: 'تذكيرات المهام الأساسية', en: 'Basic Task Reminders', inc: true },
+                { ar: 'حاسبة الزكاة', en: 'Zakat Calculator', inc: true },
+                { ar: 'التتبع الصحي الأساسي', en: 'Basic Wellness Tracking', inc: true },
+                { ar: 'سجل التعلم الأساسي', en: 'Basic Learning Log', inc: true },
+                { ar: 'تذكيرات متقدمة (قبل ساعة أو يوم)', en: 'Advanced Reminders (1hr or 1day)', inc: true },
+                { ar: 'تتبع الميزانية الشخصية', en: 'Personal Budget Tracking', inc: true },
+                { ar: 'رؤى وتوصيات الذكاء الاصطناعي', en: 'AI Insights & Recommendations', inc: true },
+                { ar: 'مراجعات الحياة الشهرية والسنوية', en: 'Monthly & Annual Life Reviews', inc: true },
+                { ar: 'المشاركة العائلية', en: 'Family Sharing', inc: true },
+                { ar: 'الميزانية العائلية المشتركة', en: 'Shared Family Budget', inc: true },
+                { ar: 'خزنة أمانة - حفظ المستندات الآمن', en: 'Amana Vault - Secure Document Storage', inc: true }
+              ].map((f, i) => (
+                <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 0', borderBottom: `1px solid ${featureDivider}`, direction: isArabic ? 'rtl' : 'ltr' }}>
+                  <span style={{ color: f.inc ? '#10b981' : '#9ca3af', fontSize: '16px', fontWeight: 'bold', display: 'flex', alignItems: 'center', flexShrink: 0 }}>
+                    {f.inc ? '✓' : '✕'}
+                  </span>
+                  <span style={{ fontSize: '14px', color: f.inc ? featureTextIncluded : featureTextExcluded, fontWeight: f.inc ? '500' : '400', textAlign: isArabic ? 'right' : 'left', flexGrow: 1 }}>
+                    {isArabic ? f.ar : f.en}
+                  </span>
+                </div>
+              ))}
+            </div>
+            <button onClick={() => handleSelectPlan('family')} disabled={currentPlan === 'family' || loading} style={{ width: '100%', marginTop: '24px', padding: '14px', backgroundColor: currentPlan === 'family' ? (isDark ? '#374151' : '#e5e7eb') : '#064e3b', color: currentPlan === 'family' ? (isDark ? '#9ca3af' : '#374151') : '#ffffff', border: 'none', borderRadius: '12px', fontWeight: '600', fontSize: '15px', cursor: 'pointer', opacity: currentPlan === 'family' ? 0.6 : 1 }}>
+              {isArabic ? (currentPlan === 'family' ? 'الخطة الحالية' : 'اختر الخطة') : (currentPlan === 'family' ? 'Current Plan' : 'Select Plan')}
+            </button>
+          </div>
+        </div>
+          );
+        })()}
+
+      </div>
+
+      {/* Info Banner */}
+      <div style={{
+        marginTop: '24px',
+        maxWidth: '480px',
+        margin: '24px auto 0',
+        backgroundColor: infoBannerBg,
+        borderRadius: '12px',
+        padding: '16px',
+        color: infoBannerColor,
+        fontSize: '13px',
+        textAlign: 'center',
+        lineHeight: '1.6'
+      }}>
+        {isArabic 
+          ? 'يمكنك تغيير خطتك أو بلدك في أي وقت. سيتم تحديث الأسعار والعملة تلقائيًا.' 
+          : 'You can change your plan or country anytime. Prices and currency will update automatically.'}
+      </div>
+    </div>
+  );
+} : 'USD'}{billingPeriod === 'yearly' && <span style={{ fontSize: '14px', fontWeight: '400', color: subTextColor }}> / {isArabic ? 'شهر' : 'month'}</span>}
+              {billingPeriod === 'monthly' && <span style={{ fontSize: '14px', fontWeight: '400', color: subTextColor }}> / {isArabic ? 'شهر' : 'month'}</span>}
+            </div>
+            {billingPeriod === 'yearly' && (
+              <div style={{ textAlign: 'center', marginBottom: '12px', fontSize: '12px', color: '#10b981', fontWeight: '600' }}>
+                {isArabic ? `إجمالي السنة: ${getPremiumYearlyTotal()} ر.س` : `Total per year: ${getPremiumYearlyTotal()} SAR`}
+              </div>
+            )}
+            {/* Feature List */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+              {[
+                { ar: 'إدارة المهام الأساسية', en: 'Basic Task Management', inc: true },
+                { ar: 'تتبع الأهداف', en: 'Goal Tracking', inc: true },
+                { ar: 'متابع الصلوات اليومية', en: 'Daily Prayer Tracker', inc: true },
+                { ar: 'تذكيرات المهام الأساسية', en: 'Basic Task Reminders', inc: true },
+                { ar: 'حاسبة الزكاة', en: 'Zakat Calculator', inc: true },
+                { ar: 'التتبع الصحي الأساسي', en: 'Basic Wellness Tracking', inc: true },
+                { ar: 'سجل التعلم الأساسي', en: 'Basic Learning Log', inc: true },
+                { ar: 'تذكيرات متقدمة (قبل ساعة أو يوم)', en: 'Advanced Reminders (1hr or 1day)', inc: true },
+                { ar: 'تتبع الميزانية الشخصية', en: 'Personal Budget Tracking', inc: true },
+                { ar: 'رؤى وتوصيات الذكاء الاصطناعي', en: 'AI Insights & Recommendations', inc: true },
+                { ar: 'مراجعات الحياة الشهرية والسنوية', en: 'Monthly & Annual Life Reviews', inc: true },
+                { ar: 'المشاركة العائلية', en: 'Family Sharing', inc: false },
+                { ar: 'الميزانية العائلية المشتركة', en: 'Shared Family Budget', inc: false },
+                { ar: 'خزنة أمانة - حفظ المستندات الآمن', en: 'Amana Vault - Secure Document Storage', inc: false }
+              ].map((f, i) => (
+                <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 0', borderBottom: `1px solid ${featureDivider}`, direction: isArabic ? 'rtl' : 'ltr' }}>
+                  <span style={{ color: f.inc ? '#10b981' : '#9ca3af', fontSize: '16px', fontWeight: 'bold', display: 'flex', alignItems: 'center', flexShrink: 0 }}>
+                    {f.inc ? '✓' : '✕'}
+                  </span>
+                  <span style={{ fontSize: '14px', color: f.inc ? featureTextIncluded : featureTextExcluded, fontWeight: f.inc ? '500' : '400', textAlign: isArabic ? 'right' : 'left', flexGrow: 1 }}>
+                    {isArabic ? f.ar : f.en}
+                  </span>
+                </div>
+              ))}
+            </div>
+            <button onClick={() => handleSelectPlan('premium')} disabled={currentPlan === 'premium' || loading} style={{ width: '100%', marginTop: '24px', padding: '14px', backgroundColor: currentPlan === 'premium' ? (isDark ? '#374151' : '#e5e7eb') : '#064e3b', color: currentPlan === 'premium' ? (isDark ? '#9ca3af' : '#374151') : '#ffffff', border: 'none', borderRadius: '12px', fontWeight: '600', fontSize: '15px', cursor: 'pointer', opacity: currentPlan === 'premium' ? 0.6 : 1 }}>
+              {isArabic ? (currentPlan === 'premium' ? 'الخطة الحالية' : 'اختر الخطة') : (currentPlan === 'premium' ? 'Current Plan' : 'Select Plan')}
+            </button>
+          </div>
+        </div>
+          );
+        })()}
+
+        {/* CARD 3: FAMILY AMANAH */}
+        {(() => {
+          const isSelected = currentPlan === 'family';
+          return (
+        <div onClick={() => handleSelectPlan('family')} style={{
+          backgroundColor: isSelected ? cardBgSelected : cardBg,
+          borderRadius: '16px',
+          border: isSelected ? `2.5px solid ${cardBorderSelected}` : `1px solid ${cardBorder}`,
+          overflow: 'hidden',
+          transition: 'all 0.25s ease-in-out',
+          cursor: 'pointer',
+          transform: isSelected ? 'scale(1.02)' : 'scale(1)',
+          boxShadow: isSelected ? '0 10px 25px -5px rgba(45, 212, 191, 0.2)' : 'none'
+        }}>
+          <div style={{ backgroundColor: isSelected ? cardHeaderBgSelected : cardHeaderBg, padding: '24px 16px', textAlign: 'center', color: cardHeaderColor, borderBottom: isSelected ? `2px solid ${cardBorderSelected}` : `1px solid ${cardBorder}`, transition: 'all 0.25s' }}>
+            <h3 style={{ fontSize: '22px', fontWeight: '700', margin: 0 }}>{isArabic ? 'أمانة العائلة' : 'Family Amanah'}</h3>
+            <p style={{ fontSize: '13px', opacity: 0.75, marginTop: '8px', marginBottom: 0 }}>{isArabic ? 'خطة شاملة للعائلات التي تسعى للتعاون والتوازن' : 'Comprehensive plan for families seeking cooperation and balance'}</p>
+          </div>
+          <div style={{ padding: '24px 16px' }}>
+            <div style={{ fontSize: '32px', fontWeight: '800', textAlign: 'center', marginBottom: '24px', color: isSelected ? priceColorSelected : priceColor }}>
+              {getFamilyPrice()} {isArabic ? '}{billingPeriod === 'yearly' && <span style={{ fontSize: '14px', fontWeight: '400', color: subTextColor }}> / {isArabic ? 'شهر' : 'month'}</span>}
+              {billingPeriod === 'monthly' && <span style={{ fontSize: '14px', fontWeight: '400', color: subTextColor }}> / {isArabic ? 'شهر' : 'month'}</span>}
+            </div>
+            {billingPeriod === 'yearly' && (
+              <div style={{ textAlign: 'center', marginBottom: '12px', fontSize: '12px', color: '#10b981', fontWeight: '600' }}>
+                {isArabic ? `إجمالي السنة: ${getFamilyYearlyTotal()} ر.س` : `Total per year: ${getFamilyYearlyTotal()} SAR`}
+              </div>
+            )}
+            {/* Feature List */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+              {[
+                { ar: 'إدارة المهام الأساسية', en: 'Basic Task Management', inc: true },
+                { ar: 'تتبع الأهداف', en: 'Goal Tracking', inc: true },
+                { ar: 'متابع الصلوات اليومية', en: 'Daily Prayer Tracker', inc: true },
+                { ar: 'تذكيرات المهام الأساسية', en: 'Basic Task Reminders', inc: true },
+                { ar: 'حاسبة الزكاة', en: 'Zakat Calculator', inc: true },
+                { ar: 'التتبع الصحي الأساسي', en: 'Basic Wellness Tracking', inc: true },
+                { ar: 'سجل التعلم الأساسي', en: 'Basic Learning Log', inc: true },
+                { ar: 'تذكيرات متقدمة (قبل ساعة أو يوم)', en: 'Advanced Reminders (1hr or 1day)', inc: true },
+                { ar: 'تتبع الميزانية الشخصية', en: 'Personal Budget Tracking', inc: true },
+                { ar: 'رؤى وتوصيات الذكاء الاصطناعي', en: 'AI Insights & Recommendations', inc: true },
+                { ar: 'مراجعات الحياة الشهرية والسنوية', en: 'Monthly & Annual Life Reviews', inc: true },
+                { ar: 'المشاركة العائلية', en: 'Family Sharing', inc: true },
+                { ar: 'الميزانية العائلية المشتركة', en: 'Shared Family Budget', inc: true },
+                { ar: 'خزنة أمانة - حفظ المستندات الآمن', en: 'Amana Vault - Secure Document Storage', inc: true }
+              ].map((f, i) => (
+                <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 0', borderBottom: `1px solid ${featureDivider}`, direction: isArabic ? 'rtl' : 'ltr' }}>
+                  <span style={{ color: f.inc ? '#10b981' : '#9ca3af', fontSize: '16px', fontWeight: 'bold', display: 'flex', alignItems: 'center', flexShrink: 0 }}>
+                    {f.inc ? '✓' : '✕'}
+                  </span>
+                  <span style={{ fontSize: '14px', color: f.inc ? featureTextIncluded : featureTextExcluded, fontWeight: f.inc ? '500' : '400', textAlign: isArabic ? 'right' : 'left', flexGrow: 1 }}>
+                    {isArabic ? f.ar : f.en}
+                  </span>
+                </div>
+              ))}
+            </div>
+            <button onClick={() => handleSelectPlan('family')} disabled={currentPlan === 'family' || loading} style={{ width: '100%', marginTop: '24px', padding: '14px', backgroundColor: currentPlan === 'family' ? (isDark ? '#374151' : '#e5e7eb') : '#064e3b', color: currentPlan === 'family' ? (isDark ? '#9ca3af' : '#374151') : '#ffffff', border: 'none', borderRadius: '12px', fontWeight: '600', fontSize: '15px', cursor: 'pointer', opacity: currentPlan === 'family' ? 0.6 : 1 }}>
+              {isArabic ? (currentPlan === 'family' ? 'الخطة الحالية' : 'اختر الخطة') : (currentPlan === 'family' ? 'Current Plan' : 'Select Plan')}
+            </button>
+          </div>
+        </div>
+          );
+        })()}
+
+      </div>
+
+      {/* Info Banner */}
+      <div style={{
+        marginTop: '24px',
+        maxWidth: '480px',
+        margin: '24px auto 0',
+        backgroundColor: infoBannerBg,
+        borderRadius: '12px',
+        padding: '16px',
+        color: infoBannerColor,
+        fontSize: '13px',
+        textAlign: 'center',
+        lineHeight: '1.6'
+      }}>
+        {isArabic 
+          ? 'يمكنك تغيير خطتك أو بلدك في أي وقت. سيتم تحديث الأسعار والعملة تلقائيًا.' 
+          : 'You can change your plan or country anytime. Prices and currency will update automatically.'}
+      </div>
+    </div>
+  );
+} : 'USD'}{billingPeriod === 'yearly' && <span style={{ fontSize: '14px', fontWeight: '400', color: subTextColor }}> / {isArabic ? 'شهر' : 'month'}</span>}
               {billingPeriod === 'monthly' && <span style={{ fontSize: '14px', fontWeight: '400', color: subTextColor }}> / {isArabic ? 'شهر' : 'month'}</span>}
             </div>
             {billingPeriod === 'yearly' && (

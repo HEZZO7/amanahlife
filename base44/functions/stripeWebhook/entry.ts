@@ -71,37 +71,14 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Account binding not verified' }, { status: 409 });
     }
 
-    const base44 = createClientFromRequest(req);
-    const matches = await base44.asServiceRole.entities.Subscription.filter({user_email: email});
-    // Never overwrite or downgrade an existing legacy Lemon Squeezy/Paddle entitlement.
-    // Multiple matches are ambiguous: fail closed.
-    if (matches.length > 1 ||
-        (matches.length === 1 &&
-         matches[0].stripe_subscription_id !== subscription.id)) {
-      return Response.json({ error: 'Existing/legacy subscription requires reconciliation' }, { status: 409 });
-    }
-
-    const periodEnd = subscription.current_period_end;
-    if (!Number.isInteger(periodEnd) || periodEnd <= 0) {
-      return Response.json({ error: 'Invalid subscription period' }, { status: 409 });
-    }
-    const payload = {
-      user_email: email,
-      tier: expected.tier,
-      billing_period: expected.billing,
-      status: 'active',
-      currency: 'USD',
-      stripe_subscription_id: subscription.id,
-      renewal_date: new Date(periodEnd * 1000).toISOString().slice(0, 10),
-    };
-    if (matches.length === 1) {
-      await base44.asServiceRole.entities.Subscription.update(matches[0].id, payload);
-    } else {
-      await base44.asServiceRole.entities.Subscription.create(payload);
-    }
-    // Not a full entitlement implementation: durable event-id idempotency and
-    // Settings projection must be implemented before release.
-    return Response.json({ received: true, processed: true });
+    // SECURITY HOLD: a Base44 entity create/update is not an atomic, idempotent
+    // entitlement writer. Do not grant paid access until a verified
+    // transactional writer and legacy reconciliation are installed.
+    // Return retryable failure rather than acknowledging and losing a paid event.
+    return Response.json(
+      { error: 'Trusted atomic entitlement writer unavailable; retry later' },
+      { status: 503, headers: { 'Retry-After': '3600' } },
+    );
   } catch (_) {
     return Response.json({ error: 'Webhook processing failed' }, { status: 500 });
   }

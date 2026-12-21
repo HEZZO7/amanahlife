@@ -306,7 +306,7 @@ export default function SubscriptionSection() {
                     {getPrice(plan)}
                   </p>
                   <p className="text-xs" style={{ color: 'var(--mizan-text-secondary)' }}>
-                    {isAr ? 'ر.س / شهر' : 'SAR / mo'}
+                    {isAr ? 'دولار / شهر' : 'USD / mo'}
                   </p>
                 </div>
               </div>

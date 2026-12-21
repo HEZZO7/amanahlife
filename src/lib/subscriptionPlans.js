@@ -19,77 +19,15 @@ export const COUNTRIES_AND_CURRENCIES = {
   AU: { name: 'أستراليا', nameEn: 'Australia', currency: 'AUD', symbol: 'A$', code: 'AUD' },
 };
 
-// Pricing for each country/currency
+// Canonical advertised USD subscription catalog. All non-USD prices have
+// been suppressed until a provider-confirmed multi-currency catalog exists.
+// Currency selection elsewhere in the app is a display preference, NOT a
+// license to present estimated FX conversions as actual checkout prices.
 export const SUBSCRIPTION_PLANS_PRICING = {
-  SAR: {
-    free: { monthlyPrice: 0, yearlyPrice: 0 },
-    premium: { monthlyPrice: 24.99, yearlyPrice: 249.99 },
-    family: { monthlyPrice: 49.99, yearlyPrice: 499.99 },
-  },
-  AED: {
-    free: { monthlyPrice: 0, yearlyPrice: 0 },
-    premium: { monthlyPrice: 91.65, yearlyPrice: 916.50 },
-    family: { monthlyPrice: 183.30, yearlyPrice: 1833 },
-  },
-  EGP: {
-    free: { monthlyPrice: 0, yearlyPrice: 0 },
-    premium: { monthlyPrice: 760, yearlyPrice: 7600 },
-    family: { monthlyPrice: 1520, yearlyPrice: 15200 },
-  },
-  KWD: {
-    free: { monthlyPrice: 0, yearlyPrice: 0 },
-    premium: { monthlyPrice: 7.58, yearlyPrice: 75.8 },
-    family: { monthlyPrice: 15.16, yearlyPrice: 151.6 },
-  },
-  QAR: {
-    free: { monthlyPrice: 0, yearlyPrice: 0 },
-    premium: { monthlyPrice: 91, yearlyPrice: 910 },
-    family: { monthlyPrice: 182, yearlyPrice: 1820 },
-  },
-  BHD: {
-    free: { monthlyPrice: 0, yearlyPrice: 0 },
-    premium: { monthlyPrice: 9.40, yearlyPrice: 94 },
-    family: { monthlyPrice: 18.80, yearlyPrice: 188 },
-  },
-  OMR: {
-    free: { monthlyPrice: 0, yearlyPrice: 0 },
-    premium: { monthlyPrice: 9.60, yearlyPrice: 96 },
-    family: { monthlyPrice: 19.20, yearlyPrice: 192 },
-  },
-  JOD: {
-    free: { monthlyPrice: 0, yearlyPrice: 0 },
-    premium: { monthlyPrice: 17.70, yearlyPrice: 177 },
-    family: { monthlyPrice: 35.40, yearlyPrice: 354 },
-  },
-  LBP: {
-    free: { monthlyPrice: 0, yearlyPrice: 0 },
-    premium: { monthlyPrice: 37400, yearlyPrice: 374000 },
-    family: { monthlyPrice: 74800, yearlyPrice: 748000 },
-  },
   USD: {
     free: { monthlyPrice: 0, yearlyPrice: 0 },
     premium: { monthlyPrice: 4.99, yearlyPrice: 39.99 },
     family: { monthlyPrice: 8.99, yearlyPrice: 69.99 },
-  },
-  GBP: {
-    free: { monthlyPrice: 0, yearlyPrice: 0 },
-    premium: { monthlyPrice: 5.49, yearlyPrice: 54.99 },
-    family: { monthlyPrice: 10.99, yearlyPrice: 109.99 },
-  },
-  EUR: {
-    free: { monthlyPrice: 0, yearlyPrice: 0 },
-    premium: { monthlyPrice: 6.49, yearlyPrice: 64.99 },
-    family: { monthlyPrice: 12.99, yearlyPrice: 129.99 },
-  },
-  CAD: {
-    free: { monthlyPrice: 0, yearlyPrice: 0 },
-    premium: { monthlyPrice: 9.99, yearlyPrice: 99.99 },
-    family: { monthlyPrice: 19.99, yearlyPrice: 199.99 },
-  },
-  AUD: {
-    free: { monthlyPrice: 0, yearlyPrice: 0 },
-    premium: { monthlyPrice: 10.99, yearlyPrice: 109.99 },
-    family: { monthlyPrice: 21.99, yearlyPrice: 219.99 },
   },
 };
 
@@ -185,4 +123,4 @@ export const FEATURE_DESCRIPTIONS = {
 
 export const getCountryByCode = (code) => COUNTRIES_AND_CURRENCIES[code];
 export const getPlan = (planId) => SUBSCRIPTION_PLANS[planId];
-export const getPricing = (currency) => SUBSCRIPTION_PLANS_PRICING[currency];
+export const getPricing = (currency) => currency === 'USD' ? SUBSCRIPTION_PLANS_PRICING.USD : null;

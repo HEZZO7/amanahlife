@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { DEFAULT_REMINDERS, startPageReminders } from '@/lib/optInReminders';
 import { useI18n } from '@/lib/i18n';
 import { useUserSettings } from '@/lib/UserSettingsContext';
 import { Switch } from '@/components/ui/switch';
@@ -42,6 +43,20 @@ function ToggleRow({ label, checked, onCheckedChange, bold, isRTL }) {
 export default function NotificationsSection() {
   const { t, language, isRTL } = useI18n();
   const { settings, updateSettings } = useUserSettings();
+  const [reminders, setReminders] = useState(() => {
+    try { return { ...DEFAULT_REMINDERS, ...JSON.parse(localStorage.getItem('amanahlife_reminders_v1') || '{}') }; }
+    catch { return { ...DEFAULT_REMINDERS }; }
+  });
+  const [permission, setPermission] = useState(() => typeof Notification === 'undefined' ? 'unsupported' : Notification.permission);
+  useEffect(() => { localStorage.setItem('amanahlife_reminders_v1', JSON.stringify(reminders)); }, [reminders]);
+  useEffect(() => startPageReminders(() => reminders, () => ({ language, completedCount: 0 })), [reminders, language]);
+  const changeReminder = (key, value) => setReminders(p => ({ ...p, [key]: value }));
+  const enableReminders = async () => {
+    if (typeof Notification === 'undefined') { setPermission('unsupported'); return; }
+    const next = await Notification.requestPermission();
+    setPermission(next);
+    if (next === 'granted') changeReminder('enabled', true);
+  };
   return (
     <div style={{ width: '100%' }}>
       <h2 className="text-lg font-semibold mizan-section-header" style={{ color: 'var(--mizan-text)', marginBottom: '8px' }}>
@@ -66,6 +81,23 @@ export default function NotificationsSection() {
         />
       ))}
 
+      <div className="mt-4 rounded-xl p-4 space-y-3" style={{ background: 'var(--mizan-elevated)', border: '1px solid var(--mizan-border)' }}>
+        <p className="font-semibold">{language === 'ar' ? 'تذكيرات أمانة لايف الاختيارية' : 'Optional AmanahLife reminders'}</p>
+        <p className="text-xs" style={{ color: 'var(--mizan-text-secondary)' }}>{language === 'ar' ? 'إشعارات المتصفح تعمل أثناء فتح التطبيق فقط؛ الدفع في الخلفية غير مفعل.' : 'Browser reminders work while the app is open; background push is not enabled.'}</p>
+        {reminders.enabled
+          ? <button className="px-3 py-2 rounded-lg" onClick={() => changeReminder('enabled', false)}>{language === 'ar' ? 'إيقاف التذكيرات' : 'Disable reminders'}</button>
+          : <button className="px-3 py-2 rounded-lg" onClick={enableReminders}>{language === 'ar' ? 'تفعيل التذكيرات بإذني' : 'Enable reminders with permission'}</button>}
+        <p className="text-xs">{language === 'ar' ? 'إذن الإشعارات:' : 'Notification permission:'} {permission}</p>
+        {[
+          ['adhkarMorning', 'أذكار الصباح', 'Morning adhkar'],
+          ['adhkarEvening', 'أذكار المساء', 'Evening adhkar'],
+          ['tasks', 'متابعة المهام', 'Tasks'],
+          ['goals', 'متابعة الأهداف', 'Goals'],
+          ['achievements', 'الإشادة بالإنجازات', 'Achievements'],
+        ].map(([key, ar, en]) => <ToggleRow key={key} label={language === 'ar' ? ar : en} checked={reminders[key]} onCheckedChange={v => changeReminder(key,v)} isRTL={isRTL}/>)}
+        {[['morningTime','وقت الصباح','Morning time'],['eveningTime','وقت المساء','Evening time']].map(([key,ar,en]) =>
+          <label key={key} className="flex justify-between gap-3 items-center text-sm">{language === 'ar' ? ar : en}<input type="time" value={reminders[key]} onChange={e => changeReminder(key,e.target.value)} aria-label={language === 'ar' ? ar : en}/></label>)}
+      </div>
       {/* Task Due Reminder Section */}
       {settings?.notifications_enabled !== false && settings?.notify_tasks !== false && (
         <div className="mt-3 rounded-xl p-4" style={{ background: 'var(--mizan-elevated)', border: '1px solid var(--mizan-border)' }}>

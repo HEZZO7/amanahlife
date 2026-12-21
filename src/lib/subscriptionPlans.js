@@ -68,8 +68,8 @@ export const SUBSCRIPTION_PLANS_PRICING = {
   },
   USD: {
     free: { monthlyPrice: 0, yearlyPrice: 0 },
-    premium: { monthlyPrice: 6.99, yearlyPrice: 69.99 },
-    family: { monthlyPrice: 13.99, yearlyPrice: 139.99 },
+    premium: { monthlyPrice: 4.99, yearlyPrice: 39.99 },
+    family: { monthlyPrice: 8.99, yearlyPrice: 69.99 },
   },
   GBP: {
     free: { monthlyPrice: 0, yearlyPrice: 0 },
